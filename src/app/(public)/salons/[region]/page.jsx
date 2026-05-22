@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getCities, getCityBySlug } from 'src/lib/api/layout'
 import { buildSalonsMetadata } from 'src/lib/seo/metadata'
-import { buildCategoryAndCityJsonLd } from 'src/lib/seo/jsonld'
+import { buildCategoryAndCityJsonLd, buildSalonsHubJsonLd } from 'src/lib/seo/jsonld'
 import JsonLd from 'src/components/seo/json-ld'
 
 export async function generateMetadata({ params }) {

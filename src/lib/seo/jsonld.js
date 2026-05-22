@@ -25,9 +25,17 @@ export function buildCategoryJsonLd(category, cities) {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: `${category.name} en Tunisie`,
-      description: `Salons de ${category.name.toLowerCase()} dans les 24 gouvernorats de Tunisie`,
-      url: `${SITE_URL}/${category.slug}`,
+      description: category.description || `Salons de ${category.name.toLowerCase()} dans les 24 gouvernorats de Tunisie`,
+      url: `https://rezervy.io/${category.slug}`,
       inLanguage: 'fr-TN',
+      ...(category.image_url && {
+        image: {
+          '@type': 'ImageObject',
+          url: category.image_url,
+          width: 1200,
+          height: 630,
+        },
+      }),
     },
     {
       '@context': 'https://schema.org',
@@ -38,7 +46,7 @@ export function buildCategoryJsonLd(category, cities) {
         '@type': 'ListItem',
         position: index + 1,
         name: `${category.name} à ${city.name}`,
-        url: `${SITE_URL}/${category.slug}/${city.slug}`,
+        url: `https://rezervy.io/${category.slug}/${city.slug}`,
       })),
     },
     buildBreadcrumbJsonLd([
@@ -54,7 +62,8 @@ export function buildCategoryAndCityJsonLd(category, city, salons = []) {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: `${category.name} à ${city.name}`,
-      url: `${SITE_URL}/${category.slug}/${city.slug}`,
+      description: `Salons de ${category.name.toLowerCase()} à ${city.name}`,
+      url: `https://rezervy.io/${category.slug}/${city.slug}`,
       inLanguage: 'fr-TN',
     },
     ...(salons.length > 0 ? [{
@@ -65,7 +74,15 @@ export function buildCategoryAndCityJsonLd(category, city, salons = []) {
         '@type': 'ListItem',
         position: index + 1,
         name: salon.name,
-        url: `${SITE_URL}/salon/${salon.slug}`,
+        url: `https://rezervy.io/salon/${salon.slug}`,
+        ...(salon.rating > 0 && {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: salon.rating,
+            reviewCount: salon.reviewCount,
+            bestRating: 5,
+          },
+        }),
       })),
     }] : []),
     buildBreadcrumbJsonLd([

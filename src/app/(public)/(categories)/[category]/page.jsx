@@ -1,5 +1,7 @@
+// app/(public)/(categories)/[category]/page.jsx
+
 import { notFound } from 'next/navigation'
-import { getCategories, getCategoryBySlug, getCities } from 'src/lib/api/layout'
+import { getCategoryBySlug, getCategories, getCities } from 'src/lib/api/layout'
 import { buildCategoryMetadata } from 'src/lib/seo/metadata'
 import { buildCategoryJsonLd } from 'src/lib/seo/jsonld'
 import JsonLd from 'src/components/seo/json-ld'
@@ -12,7 +14,7 @@ export async function generateMetadata({ params }) {
 
 export async function generateStaticParams() {
   const categories = await getCategories()
-  return categories.map((cat) => ({ category: cat.slug }))
+  return categories.map(cat => ({ category: cat.slug }))
 }
 
 export default async function CategoryPage({ params }) {
@@ -20,12 +22,21 @@ export default async function CategoryPage({ params }) {
     getCategoryBySlug(params.category),
     getCities(),
   ])
+
   if (!category) notFound()
+
+  const schemas = [
+    buildCategoryJsonLd(category, cities),
+  ]
 
   return (
     <>
-      <JsonLd data={buildCategoryJsonLd(category, cities)} />
-      <div>Category: {category.name}</div>
+      <JsonLd data={schemas} />
+      {/* your category section component */}
+      <div>
+        <h1>{category.name} en Tunisie</h1>
+        <pre>{JSON.stringify({ category, cities }, null, 2)}</pre>
+      </div>
     </>
   )
 }

@@ -120,15 +120,21 @@ export function buildHomeMetadata() {
 }
 
 export function buildCategoryMetadata(category) {
+  const ogUrl = category.image_url
+    ? category.image_url
+    : `https://rezervy.io/api/og?title=${encodeURIComponent(`${category.name} en Tunisie`)}&subtitle=${encodeURIComponent('Réservez en ligne dans les 24 gouvernorats')}`
+
   return buildMetadata({
     title: `${category.name} en Tunisie`,
     description: `Trouvez et réservez les meilleurs salons de ${category.name.toLowerCase()} en Tunisie. Comparez les établissements dans les 24 gouvernorats et réservez en ligne.`,
     path: `/${category.slug}`,
+    image: ogUrl,
     keywords: [
       `${category.name.toLowerCase()} tunisie`,
       `salon ${category.name.toLowerCase()} tunisie`,
       `réserver ${category.name.toLowerCase()} en ligne`,
       `meilleur ${category.name.toLowerCase()} tunisie`,
+      `${category.name.toLowerCase()} en ligne`,
     ],
   })
 }
@@ -149,16 +155,41 @@ export function buildCategorySubCategoryMetadata(category, subCategorySlug) {
 }
 
 export function buildCategoryAndCityMetadata(category, city) {
+  // city image > category image > dynamic OG
+  const ogUrl = city.image_url
+    || category.image_url
+    || `https://rezervy.io/api/og?title=${encodeURIComponent(`${category.name} à ${city.name}`)}&subtitle=${encodeURIComponent(`Réservez en ligne à ${city.name}`)}`
+
   return buildMetadata({
     title: `${category.name} à ${city.name}`,
     description: `Découvrez et réservez les meilleurs salons de ${category.name.toLowerCase()} à ${city.name}. Comparez les avis, services et prix — réservation en ligne disponible.`,
     path: `/${category.slug}/${city.slug}`,
+    image: ogUrl,
     keywords: [
       `${category.name.toLowerCase()} ${city.name.toLowerCase()}`,
       `salon ${category.name.toLowerCase()} ${city.name.toLowerCase()}`,
       `réserver ${category.name.toLowerCase()} ${city.name.toLowerCase()}`,
-      `coiffeur ${city.name.toLowerCase()}`,
       `meilleur salon ${city.name.toLowerCase()}`,
+    ],
+  })
+}
+
+export function buildCategorySubCategoryMetadata(category, subCategorySlug) {
+  const subCategoryName = subCategorySlug.replace(/-/g, ' ')
+
+  // reuse category image — no extra upload needed
+  const ogUrl = category.image_url
+    || `https://rezervy.io/api/og?title=${encodeURIComponent(`${subCategoryName} en Tunisie`)}&subtitle=${encodeURIComponent(category.name)}`
+
+  return buildMetadata({
+    title: `${subCategoryName} en Tunisie`,
+    description: `Trouvez les meilleurs salons de ${subCategoryName} en Tunisie. Choisissez votre ville et réservez en ligne.`,
+    path: `/${category.slug}/${subCategorySlug}`,
+    image: ogUrl,
+    keywords: [
+      `${subCategoryName} tunisie`,
+      `${subCategoryName} ${category.name.toLowerCase()}`,
+      `réserver ${subCategoryName} en ligne`,
     ],
   })
 }
@@ -166,10 +197,16 @@ export function buildCategoryAndCityMetadata(category, city) {
 export function buildSubCategoryAndCityMetadata(category, subCategorySlug, city) {
   const subCategoryName = subCategorySlug.replace(/-/g, ' ')
 
+  // city image > category image > dynamic OG
+  const ogUrl = city.image_url
+    || category.image_url
+    || `https://rezervy.io/api/og?title=${encodeURIComponent(`${subCategoryName} à ${city.name}`)}&subtitle=${encodeURIComponent(`Réservez en ligne à ${city.name}`)}`
+
   return buildMetadata({
     title: `${subCategoryName} à ${city.name}`,
     description: `Les meilleurs salons de ${subCategoryName} à ${city.name}. Réservez en ligne sur Rezervy — disponibilités en temps réel.`,
     path: `/${category.slug}/${subCategorySlug}/${city.slug}`,
+    image: ogUrl,
     keywords: [
       `${subCategoryName} ${city.name.toLowerCase()}`,
       `salon ${subCategoryName} ${city.name.toLowerCase()}`,
@@ -177,6 +214,7 @@ export function buildSubCategoryAndCityMetadata(category, subCategorySlug, city)
     ],
   })
 }
+
 
 export function buildSalonsHubMetadata() {
   return buildMetadata({
